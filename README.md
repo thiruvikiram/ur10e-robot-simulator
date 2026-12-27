@@ -33,6 +33,10 @@ This page is the web version of a ROS 2 Jazzy project that runs in Gazebo Harmon
 
 The physics engine is different: Gazebo uses DART and this page uses MuJoCo, so small details can behave differently. The website itself does not use ROS 2. The ROS 2 and Gazebo code is not part of this repository.
 
+## Current status
+
+In the Gazebo project, the robot is operated by text commands through ROS 2.
+
 ## Upcoming work
 
 - **LLM-based voice control:** spoken natural language instructions, interpreted by a large language model and turned into robot actions.

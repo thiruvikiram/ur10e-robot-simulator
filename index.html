@@ -148,17 +148,20 @@ a{color:var(--blue)}
 </section>
 
 <style>
-#next{padding:14px 16px;font-size:14px;line-height:1.35;color:var(--soft)}
-#next h2{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px;font:600 19px/1.1 "Barlow Semi Condensed","Arial Narrow",sans-serif;color:var(--ink)}
-#next h2 span{padding:3px 8px;border-radius:6px;background:var(--blue);color:var(--on-blue);font-size:14px}
-#next p{margin:0}
-#next ul{margin:8px 0 0;padding:8px 0 0;border-top:1px solid var(--line);list-style:none;display:grid;gap:7px}
-#next b{color:var(--ink)}
-#next li b{display:block}
+.info{padding:14px 16px;font-size:14px;line-height:1.35;color:var(--soft)}
+.info h2{display:flex;justify-content:space-between;align-items:center;margin:0 0 7px;font:600 19px/1.1 "Barlow Semi Condensed","Arial Narrow",sans-serif;color:var(--ink)}
+.info h2 span{padding:3px 8px;border-radius:6px;background:var(--blue);color:var(--on-blue);font-size:14px}
+.info h2 .ok{background:light-dark(#1f7a43,#7fd6a0);color:light-dark(#fff,#0c1216)}
+.info p{margin:0}
+.info ul{margin:0;padding:0;list-style:none;display:grid;gap:7px}
+.info b{display:block;color:var(--ink)}
 </style>
-<section id="next">
+<section class="info" id="status">
+  <h2>Current status <span class="ok">Working</span></h2>
+  <p><b>Text command control</b>In the Gazebo project, the robot is operated by text commands through ROS 2.</p>
+</section>
+<section class="info" id="next">
   <h2>Upcoming work <span>In development</span></h2>
-  <p><b>Current status:</b> in the Gazebo project, the robot is operated by text commands through ROS 2.</p>
   <ul>
     <li><b>LLM-based voice control</b>Spoken natural language instructions, interpreted by a large language model and turned into robot actions.</li>
     <li><b>Vision-based monitoring</b>Camera supervision of every pick, to detect missed or dropped parts.</li>
