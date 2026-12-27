@@ -4,6 +4,8 @@
 
 **A UR10e robot arm that picks and places parts live in your browser, with real physics and three camera views.**
 
+Project by **[Tirivikiraman](https://github.com/thiruvikiram)** (Master Sensor Systems) · [LinkedIn](https://www.linkedin.com/in/tirivikiraman-bashyam-657a12200)
+
 ### [▶ Open the live demo](https://thiruvikiram.github.io/ur10e-robot-simulator/)
 
 ![Physics](https://img.shields.io/badge/physics-MuJoCo-23617f) ![3D](https://img.shields.io/badge/3D-three.js-23617f) ![Robot](https://img.shields.io/badge/robot-UR10e%20%2B%20Robotiq%202F--85-23617f) ![Background](https://img.shields.io/badge/based%20on-ROS%202%20%2B%20Gazebo-23617f)
@@ -79,11 +81,6 @@ Then open http://localhost:8000 in the browser.
 - Gazebo uses the physics engine DART and this page uses MuJoCo, so small details can behave differently.
 - The website does not use ROS 2, and the ROS 2 and Gazebo code is not part of this repository.
 - The web version was built with the help of AI (Claude).
-
-## Author
-
-**Tirivikiraman** (Master Sensor Systems)
-[LinkedIn](https://www.linkedin.com/in/tirivikiraman-bashyam-657a12200) · [GitHub](https://github.com/thiruvikiram)
 
 ## Third-party work
 
