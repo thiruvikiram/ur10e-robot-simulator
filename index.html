@@ -23,8 +23,8 @@ button{cursor:pointer;touch-action:manipulation}
 
 <style>
 #stage{position:absolute;inset:0;--bar:26px;--cams:min(300px,24vw,calc((100vh - 52px - 3*var(--bar))*4/9))}
-#cams{position:absolute;right:16px;top:16px;width:var(--cams);display:flex;flex-direction:column;gap:10px;pointer-events:none}
-figure{margin:0;border-radius:8px 8px 0 0;box-shadow:0 0 0 1px #0b0d0f,0 6px 20px #0004}
+#cams{position:absolute;right:16px;top:16px;width:var(--cams);display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
+figure{width:var(--cams);transition:width .18s ease-out;pointer-events:auto;cursor:zoom-in;margin:0;border-radius:8px 8px 0 0;box-shadow:0 0 0 1px #0b0d0f,0 6px 20px #0004}
 figcaption{display:flex;align-items:center;gap:7px;height:var(--bar);padding:0 9px;background:linear-gradient(#2b3036,#171a1e);border-radius:8px 8px 0 0;color:#f2f5f7;white-space:nowrap;overflow:hidden}
 figcaption b{font:600 15px/1 "Barlow Semi Condensed","Arial Narrow",sans-serif}
 figcaption i{font-style:normal;font-size:13px;color:#a3adb6;overflow:hidden;text-overflow:ellipsis}
@@ -34,22 +34,34 @@ figcaption em::before{content:"";width:8px;height:8px;border-radius:50%;backgrou
 figcaption em::after{content:"Live"}
 .paused em::before{background:#a3adb6}.paused em::after{content:"Paused"}
 [data-cam]{aspect-ratio:4/3;box-shadow:inset 0 0 0 1px #0b0d0f}
+figcaption button{flex:none;width:22px;height:22px;margin:0 -4px 0 2px;padding:4px;border:0;border-radius:5px;background:none;color:inherit}
+figcaption button:hover{background:#fff3}
+figcaption button::before{content:"";display:block;height:14px;background:currentColor;clip-path:polygon(0 0,50% 0,50% 14%,14% 14%,14% 50%,0 50%,0 0,100% 100%,50% 100%,50% 86%,86% 86%,86% 50%,100% 50%,100% 100%)}
+.big figcaption button::before{clip-path:polygon(14% 0,50% 36%,86% 0,100% 14%,64% 50%,100% 86%,86% 100%,50% 64%,14% 100%,0 86%,36% 50%,0 14%)}
+@media(hover:hover) and (min-width:560px){
+  #cams:not(:has(.big)):has(figure:hover) figure{width:calc(var(--cams)*.75)}
+  #cams:not(:has(.big)):has(figure:hover) figure:not(:hover) button{display:none}
+  #cams:not(:has(.big)):has(figure:hover) figure:hover{width:calc(var(--cams)*1.5)}
+}
+#cams:has(.big) figure:not(.big){display:none}
+#cams figure.big{position:fixed;top:50%;left:calc(50vw + 176px);transform:translate(-50%,-50%);width:min(calc(100vw - 384px),calc((100vh - 32px - var(--bar))*4/3));cursor:zoom-out;transition:none}
+@media(min-width:900px){#stage:has(.big,figure:hover)~#note{visibility:hidden}}
 #view{position:absolute;inset:0;width:100%;height:100%;display:block;outline-offset:-3px}
 #note{position:absolute;right:calc(min(300px,24vw,(100vh - 130px)*4/9) + 32px);bottom:12px;margin:0;font-size:14px;color:#33383e;pointer-events:none;text-align:right}
 </style>
 <div id="stage">
   <canvas id="view" role="img" aria-label="3D view of the robot, the tray with the parts and the bin"></canvas>
   <div id="cams">
-    <figure><figcaption><b>Overview camera</b><i>D435</i><em></em></figcaption><div data-cam="overview" role="img" aria-label="Live picture from above the table"></div></figure>
-    <figure><figcaption><b>Bin camera</b><i>D435</i><em></em></figcaption><div data-cam="bin" role="img" aria-label="Live picture into the bin"></div></figure>
-    <figure><figcaption><b>Wrist camera</b><i>D435</i><em></em></figcaption><div data-cam="wrist" role="img" aria-label="Live picture from the gripper"></div></figure>
+    <figure><figcaption><b>Overview camera</b><i>D435</i><em></em><button type="button" aria-label="Big view of the overview camera" aria-pressed="false"></button></figcaption><div data-cam="overview" role="img" aria-label="Live picture from above the table"></div></figure>
+    <figure><figcaption><b>Bin camera</b><i>D435</i><em></em><button type="button" aria-label="Big view of the bin camera" aria-pressed="false"></button></figcaption><div data-cam="bin" role="img" aria-label="Live picture into the bin"></div></figure>
+    <figure><figcaption><b>Wrist camera</b><i>D435</i><em></em><button type="button" aria-label="Big view of the wrist camera" aria-pressed="false"></button></figcaption><div data-cam="wrist" role="img" aria-label="Live picture from the gripper"></div></figure>
   </div>
 </div>
 <p id="note">Loading the robot</p>
 
 <style>
-#left{position:absolute;left:0;top:0;width:342px;max-height:100%;padding:16px 0 16px 16px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;scrollbar-width:none}
-#left>*{flex:none;background:var(--panel);border-radius:14px;box-shadow:0 1px 2px #0003,0 4px 14px #0002}
+#left{position:absolute;left:0;top:0;width:354px;max-height:100%;padding:16px 12px 16px 16px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;scrollbar-width:none}
+#left>*{flex:none;transform-origin:left center;background:var(--panel);border-radius:14px;box-shadow:0 1px 2px #0003,0 4px 14px #0002}
 #panel{display:flex;flex-direction:column;gap:12px;padding:16px}
 #panel>*{flex:none}
 h1{margin:0;font:600 26px/1.05 "Barlow Semi Condensed","Arial Narrow",sans-serif}
@@ -57,9 +69,9 @@ h1+p{margin:-6px 0 0;color:var(--soft);font-size:15px}
 #tray{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 8px}
 #tray button,.row button{--k:var(--c);position:relative;border:1px solid color-mix(in srgb,var(--k) 62%,#000);border-radius:9px;
   background:linear-gradient(color-mix(in srgb,var(--k) 66%,#fff),var(--k) 46%,color-mix(in srgb,var(--k) 90%,#000));
-  box-shadow:inset 0 1px 0 #ffffff8c,0 3px 0 color-mix(in srgb,var(--k) 58%,#000),0 5px 7px #0000003d;transition:transform .07s,box-shadow .07s,filter .12s}
-#tray button:hover:not([aria-disabled=true]):enabled,.row button:hover:enabled{filter:brightness(1.06)}
-#tray button:active:not([aria-disabled=true]):enabled,.row button:active:enabled{transform:translateY(3px);box-shadow:inset 0 2px 4px #0000004d,0 0 0 #000}
+  box-shadow:inset 0 1px 0 #ffffff8c,0 3px 0 color-mix(in srgb,var(--k) 58%,#000),0 5px 7px #0000003d;transition:transform .1s,box-shadow .07s,filter .12s}
+#tray button:hover:not([aria-disabled=true]):enabled,.row button:hover:enabled{filter:brightness(1.06);transform:scale(1.06);z-index:1}
+#tray button:active:not([aria-disabled=true]):enabled,.row button:active:enabled{transform:translateY(3px) scale(1.06);box-shadow:inset 0 2px 4px #0000004d,0 0 0 #000}
 #tray button{min-height:45px;padding:3px 10px 4px;text-align:left;line-height:1.2;color:#0b0c0e}
 #tray b,#tray i{display:block;font-style:normal}
 #tray b{font:600 16px/1.15 "Barlow Semi Condensed","Arial Narrow",sans-serif;white-space:nowrap}
@@ -125,6 +137,7 @@ a{color:var(--blue)}
   body{overflow:auto;height:auto}
   #stage{position:sticky;inset:auto;top:0;height:58vh;height:58svh;z-index:1;--bar:22px;--cams:min(210px,30vw,calc((58vh - 98px)*4/9))}
   #cams{right:8px;top:8px;gap:8px}
+  #cams figure.big{top:8px;left:50%;transform:translateX(-50%);width:min(calc(100vw - 16px),calc((58vh - 16px - var(--bar))*4/3))}
   figcaption{padding:0 7px;gap:5px}figcaption b{font-size:14px}figcaption i{display:none}
   #note{position:static;text-align:center;padding:8px 16px 0}
   #left{position:static;width:auto;max-height:none;padding:8px 0 0;overflow:visible}
@@ -133,7 +146,7 @@ a{color:var(--blue)}
 @media(min-width:560px) and (max-width:899px){#tray{grid-template-columns:repeat(5,minmax(0,1fr))}#tray button{padding-inline:8px}#tray b{white-space:normal}}
 @media(max-width:559px){
   #cams{flex-direction:row;inset:auto 6px 6px;width:auto;gap:6px}
-  figure{flex:1}figcaption em::after,.paused em::after{content:none}
+  figure{flex:1}figure:not(.big) em{display:none}figcaption button{margin-left:auto}
 }
 </style>
   <ol id="log" role="log" aria-label="What the robot is doing"></ol>
@@ -152,6 +165,8 @@ a{color:var(--blue)}
 .info h2{display:flex;justify-content:space-between;align-items:center;margin:0 0 7px;font:600 19px/1.1 "Barlow Semi Condensed","Arial Narrow",sans-serif;color:var(--ink)}
 .info h2 span{padding:3px 8px;border-radius:6px;background:var(--blue);color:var(--on-blue);font-size:14px}
 .info h2 .ok{background:light-dark(#1f7a43,#7fd6a0);color:light-dark(#fff,#0c1216)}
+.info{transition:transform .15s ease-out}
+@media(hover:hover) and (min-width:900px){.info:hover{transform:scale(1.035)}}
 .info p{margin:0}
 .info ul{margin:0;padding:0;list-style:none;display:grid;gap:7px}
 .info b{display:block;color:var(--ink)}

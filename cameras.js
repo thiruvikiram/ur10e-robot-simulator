@@ -48,7 +48,8 @@ const Cameras = (() => {
       }
       renderer.setScissorTest(false); renderer.setViewport(0, 0, w, h); renderer.autoClear = true;
     }
-    return { names: Object.keys(eyes), shoot, show };
+    const sharp = (name, on) => eyes[name].film.setSize(WIDTH * (on ? 2 : 1), HEIGHT * (on ? 2 : 1));   // more pixels for the big view
+    return { shoot, show, sharp };
   }
   return { create };
 })();
