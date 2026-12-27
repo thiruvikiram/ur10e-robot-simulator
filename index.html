@@ -69,8 +69,8 @@ figcaption button::before{content:"";display:block;height:14px;background:curren
 #panel>*{flex:none}
 h1{margin:0;font:600 26px/1.05 "Barlow Semi Condensed","Arial Narrow",sans-serif}
 .intro{margin:-4px 0 0;color:var(--soft);font-size:15px}
-address{margin-top:-6px;display:flex;flex-wrap:wrap;justify-content:space-between;font-style:normal;font-size:14px;line-height:1.35}
-address span{flex-basis:100%;color:var(--soft)}
+address{margin-top:-6px;display:flex;flex-wrap:wrap;gap:0 14px;font-style:normal;font-size:14px;line-height:1.35}
+address span{flex-basis:100%;color:var(--soft)}address b{color:var(--ink)}
 #tray{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 8px}
 #tray button,.row button{--k:var(--c);position:relative;border:1px solid color-mix(in srgb,var(--k) 62%,#000);border-radius:9px;
   background:linear-gradient(color-mix(in srgb,var(--k) 66%,#fff),var(--k) 46%,color-mix(in srgb,var(--k) 90%,#000));
@@ -92,7 +92,7 @@ address span{flex-basis:100%;color:var(--soft)}
 <main id="left">
 <section id="panel">
   <h1>UR10e pick and place</h1>
-  <address><b>Tirivikiraman Bashyam</b><a href="https://github.com/thiruvikiram" target="_blank" rel="noopener">GitHub</a><span>Master's student, Sensor System Technology</span></address>
+  <address><span><b>Tirivikiraman</b> (Master Sensor Systems)</span><a href="https://www.linkedin.com/in/tirivikiraman-bashyam-657a12200" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/thiruvikiram" target="_blank" rel="noopener">GitHub</a></address>
   <p class="intro">Press a part or type it. The robot picks it from the tray and drops it in the bin.</p>
   <div id="tray" role="group" aria-label="Pick a part">
     <button data-part="red_cube" style="--c:#e25a55" disabled><b>Red cube</b><i>In tray</i></button>
