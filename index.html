@@ -43,8 +43,11 @@ figcaption button::before{content:"";display:block;height:14px;background:curren
   #cams:not(:has(.big)):has(figure:hover) figure:not(:hover) button{display:none}
   #cams:not(:has(.big)):has(figure:hover) figure:hover{width:calc(var(--cams)*1.5)}
 }
-#cams:has(.big) figure:not(.big){display:none}
-#cams figure.big{position:fixed;top:50%;left:calc(50vw + 176px);transform:translate(-50%,-50%);width:min(calc(100vw - 384px),calc((100vh - 32px - var(--bar))*4/3));cursor:zoom-out;transition:none}
+/* a clicked camera is about twice as big, the other two get smaller, and app.js moves the robot view beside it */
+#cams:has(.big) figure{width:calc(var(--cams)*.55)}
+#cams:has(.big) figure:not(.big) :is(em,i){display:none}
+#cams:has(.big) figure:not(.big) button{margin-left:auto}
+#cams:has(.big) figure.big{width:min(calc(var(--cams)*1.9),calc((100vw - 354px)*.5));cursor:zoom-out}
 @media(min-width:900px){#stage:has(.big,figure:hover)~#note{visibility:hidden}}
 #view{position:absolute;inset:0;width:100%;height:100%;display:block;outline-offset:-3px}
 #note{position:absolute;right:calc(min(300px,24vw,(100vh - 130px)*4/9) + 32px);bottom:12px;margin:0;font-size:14px;color:#33383e;pointer-events:none;text-align:right}
@@ -137,7 +140,7 @@ a{color:var(--blue)}
   body{overflow:auto;height:auto}
   #stage{position:sticky;inset:auto;top:0;height:58vh;height:58svh;z-index:1;--bar:22px;--cams:min(210px,30vw,calc((58vh - 98px)*4/9))}
   #cams{right:8px;top:8px;gap:8px}
-  #cams figure.big{top:8px;left:50%;transform:translateX(-50%);width:min(calc(100vw - 16px),calc((58vh - 16px - var(--bar))*4/3))}
+  #cams:has(.big) figure.big{width:min(calc(var(--cams)*1.9),46vw)}
   figcaption{padding:0 7px;gap:5px}figcaption b{font-size:14px}figcaption i{display:none}
   #note{position:static;text-align:center;padding:8px 16px 0}
   #left{position:static;width:auto;max-height:none;padding:8px 0 0;overflow:visible}
@@ -146,6 +149,7 @@ a{color:var(--blue)}
 @media(min-width:560px) and (max-width:899px){#tray{grid-template-columns:repeat(5,minmax(0,1fr))}#tray button{padding-inline:8px}#tray b{white-space:normal}}
 @media(max-width:559px){
   #cams{flex-direction:row;inset:auto 6px 6px;width:auto;gap:6px}
+  #cams:has(.big) figure.big{flex:2.6}
   figure{flex:1}figure:not(.big) em{display:none}figcaption button{margin-left:auto}
 }
 </style>

@@ -10,7 +10,7 @@ Browser simulation of a Universal Robots UR10e arm with a Robotiq 2F-85 gripper.
 
 - **Live physics:** MuJoCo runs in the browser and calculates gravity, contact and friction. Only friction holds a part in the gripper, so a part can slip or be missed.
 - **Grasp checks:** the robot checks for missed parts, an uneven grip and slipping, and tries again once if needed.
-- **Three camera views:** overview, bin and wrist camera, rendered live with the position and lens of the cameras in the Gazebo cell. Click a camera for a big view.
+- **Three camera views:** overview, bin and wrist camera, rendered live with the position and lens of the cameras in the Gazebo cell. Click a camera to make it bigger, the robot stays visible beside it.
 - **Two ways to control it:** buttons, or typed commands.
 
 ## How to use it

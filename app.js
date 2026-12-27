@@ -244,25 +244,26 @@
   const canvas = $("view"), panel = $("left"); let camera, controls, moved = false, dirty = true;
   const TARGET = [0.33, -0.02, 1.28], FROM = [2.05, 0.36, 1.36];        // the camera looks at TARGET from this direction
   const BOX = [[-0.2, 0.8], [-0.95, 0.9], [0.98, 1.98]], SMALL = [[-0.15, 0.75], [-0.56, 0.82], [1.0, 1.95]];   // what has to fit in the picture
-  let cameras, boxes = {}, shot = 0, pending = 0, before = "";   // boxes: where the camera pictures go
+  let cameras, boxes = {}, shot = 0, pending = 0, before = "", zoomTime = 0;   // boxes: where the camera pictures go
   function measure() {                                     // look up the place and size of every visible camera box
     const me = canvas.getBoundingClientRect(), old = before; boxes = {};
     for (const e of document.querySelectorAll("[data-cam]")) { const b = e.getBoundingClientRect(); if (b.width) boxes[e.dataset.cam] = [b.left - me.left, b.top - me.top, b.width, b.height]; }
-    before = JSON.stringify(boxes); if (before !== old) dirty = true;
+    before = JSON.stringify(boxes); if (before !== old) { dirty = true; return true; }
   }
   function bigView(figure) {                               // one camera big, or null for the three small boxes
     for (const f of document.querySelectorAll("#cams figure")) {
       const on = f === figure; f.classList.toggle("big", on); f.querySelector("button").setAttribute("aria-pressed", on);
       cameras.sharp(f.querySelector("[data-cam]").dataset.cam, on);
     }
-    measure(); dirty = true;
+    zoomTime = performance.now() + 500; fit();
   }
   function fit() {
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
     cell.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); cell.renderer.setSize(w, h, false);
     const over = getComputedStyle(panel).position === "absolute", left = over ? panel.offsetLeft + panel.offsetWidth : 0;
-    const me = canvas.getBoundingClientRect(), c = $("cams").getBoundingClientRect(), row = c.width > w * 0.6;   // on a phone the pictures lie in a row at the bottom
-    const right = row ? 0 : w - (c.left - me.left), low = row ? h - (c.top - me.top) : 0;
+    const me = canvas.getBoundingClientRect(), big = document.querySelector("#cams .big"), c = $("cams").getBoundingClientRect(), row = c.width > w * 0.6;   // on a phone the pictures lie in a row at the bottom
+    const right = row ? 0 : w - ((big ?? $("cams")).getBoundingClientRect().left - me.left),   // the robot stays visible beside a big camera
+          low = row ? h - (c.top - me.top) : 0;
     measure();
     const freeW = w - left - right - 24, freeH = h - low - 40, dx = (left - right) / 2, dy = low / 2;
     camera.aspect = w / h; camera.clearViewOffset(); camera.updateProjectionMatrix();
@@ -304,7 +305,7 @@
     requestAnimationFrame(frame);
     const dt = Math.min(0.05, (t - last) / 1000 || 0) * speed; last = t;
     if (step(dt, performance.now() + 30)) dirty = true;
-    measure();                                             // the boxes grow when the mouse is on them
+    if (measure() && t < zoomTime) fit();                  // the boxes grow when the mouse is on them
     if (dirty) { dirty = false; pending = 3; }
     if (pending > 0) { pending--; draw(false); }           // three more pictures, so every camera shows the last moment
   }
