@@ -68,7 +68,9 @@ figcaption button::before{content:"";display:block;height:14px;background:curren
 #panel{display:flex;flex-direction:column;gap:12px;padding:16px}
 #panel>*{flex:none}
 h1{margin:0;font:600 26px/1.05 "Barlow Semi Condensed","Arial Narrow",sans-serif}
-h1+p{margin:-6px 0 0;color:var(--soft);font-size:15px}
+.intro{margin:-4px 0 0;color:var(--soft);font-size:15px}
+address{margin-top:-6px;display:flex;flex-wrap:wrap;justify-content:space-between;font-style:normal;font-size:14px;line-height:1.35}
+address span{flex-basis:100%;color:var(--soft)}
 #tray{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 8px}
 #tray button,.row button{--k:var(--c);position:relative;border:1px solid color-mix(in srgb,var(--k) 62%,#000);border-radius:9px;
   background:linear-gradient(color-mix(in srgb,var(--k) 66%,#fff),var(--k) 46%,color-mix(in srgb,var(--k) 90%,#000));
@@ -90,7 +92,8 @@ h1+p{margin:-6px 0 0;color:var(--soft);font-size:15px}
 <main id="left">
 <section id="panel">
   <h1>UR10e pick and place</h1>
-  <p>Press a part or type it. The robot picks it from the tray and drops it in the bin.</p>
+  <address><b>Tirivikiraman Bashyam</b><a href="https://github.com/thiruvikiram" target="_blank" rel="noopener">GitHub</a><span>Master's student, Sensor System Technology</span></address>
+  <p class="intro">Press a part or type it. The robot picks it from the tray and drops it in the bin.</p>
   <div id="tray" role="group" aria-label="Pick a part">
     <button data-part="red_cube" style="--c:#e25a55" disabled><b>Red cube</b><i>In tray</i></button>
     <button data-part="green_cube" style="--c:#4fc56f" disabled><b>Green cube</b><i>In tray</i></button>
@@ -135,7 +138,7 @@ summary{cursor:pointer;color:var(--ink);padding:4px 0}
 details p{margin:6px 0 0}
 pre{max-height:220px;overflow:auto;white-space:pre-wrap;font-size:13px}
 a{color:var(--blue)}
-@media(max-height:780px) and (min-width:900px){#left{padding-block:8px}#panel{gap:9px;padding:12px 14px}h1+p{display:none}#log{height:63px}}
+@media(max-height:780px) and (min-width:900px){#left{padding-block:8px}#panel{gap:9px;padding:12px 14px}.intro{display:none}#log{height:63px}}
 @media(max-width:899px){
   body{overflow:auto;height:auto}
   #stage{position:sticky;inset:auto;top:0;height:58vh;height:58svh;z-index:1;--bar:22px;--cams:min(210px,30vw,calc((58vh - 98px)*4/9))}
