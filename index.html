@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UR10e pick and place</title>
+<meta name="claude:search" content="A 3D robot work cell that runs in the browser. A UR10e arm with a Robotiq gripper picks coloured cubes, a cylinder and two rectangles from a tray and drops them in a round bin, with live MuJoCo physics. Press a part button or type a command such as pick red cube. Light grey robot simulator with a control panel in the left corner and three live camera pictures on the right; also called a pick and place demo or robot simulator.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(fonts/barlow-500.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-semi-condensed-600.woff2) format("woff2")}
+:root{color-scheme:light dark;--panel:light-dark(#fff,#1a1d21);--ink:light-dark(#14171b,#eef1f4);--soft:light-dark(#555d67,#a9b2bc);--field:light-dark(#eceff1,#2a2e34);--line:light-dark(#c9cfd5,#444b54);--blue:light-dark(#23617f,#9fcbe0);--on-blue:light-dark(#fff,#0c1216)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#d9d9d9;color:var(--ink);font:500 16px/1.4 Barlow,"Segoe UI",sans-serif;overflow:hidden;position:relative}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#stage{position:absolute;inset:0;--bar:26px;--cams:min(300px,24vw,calc((100vh - 52px - 3*var(--bar))*4/9))}
+#cams{position:absolute;right:16px;top:16px;width:var(--cams);display:flex;flex-direction:column;gap:10px;pointer-events:none}
+figure{margin:0;border-radius:8px 8px 0 0;box-shadow:0 0 0 1px #0b0d0f,0 6px 20px #0004}
+figcaption{display:flex;align-items:center;gap:7px;height:var(--bar);padding:0 9px;background:linear-gradient(#2b3036,#171a1e);border-radius:8px 8px 0 0;color:#f2f5f7;white-space:nowrap;overflow:hidden}
+figcaption b{font:600 15px/1 "Barlow Semi Condensed","Arial Narrow",sans-serif}
+figcaption i{font-style:normal;font-size:13px;color:#a3adb6;overflow:hidden;text-overflow:ellipsis}
+figcaption b,figcaption em,figcaption em::before{flex:none}
+figcaption em{margin-left:auto;display:flex;align-items:center;gap:5px;font-style:normal;font-size:13px}
+figcaption em::before{content:"";width:8px;height:8px;border-radius:50%;background:#ff4b40}
+figcaption em::after{content:"Live"}
+.paused em::before{background:#a3adb6}.paused em::after{content:"Paused"}
+[data-cam]{aspect-ratio:4/3;box-shadow:inset 0 0 0 1px #0b0d0f}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;outline-offset:-3px}
+#note{position:absolute;right:calc(min(300px,24vw,(100vh - 130px)*4/9) + 32px);bottom:12px;margin:0;font-size:14px;color:#33383e;pointer-events:none;text-align:right}
+</style>
+<div id="stage">
+  <canvas id="view" role="img" aria-label="3D view of the robot, the tray with the parts and the bin"></canvas>
+  <div id="cams">
+    <figure><figcaption><b>Overview camera</b><i>D435</i><em></em></figcaption><div data-cam="overview" role="img" aria-label="Live picture from above the table"></div></figure>
+    <figure><figcaption><b>Bin camera</b><i>D435</i><em></em></figcaption><div data-cam="bin" role="img" aria-label="Live picture into the bin"></div></figure>
+    <figure><figcaption><b>Wrist camera</b><i>D435</i><em></em></figcaption><div data-cam="wrist" role="img" aria-label="Live picture from the gripper"></div></figure>
+  </div>
+</div>
+<p id="note">Loading the robot</p>
+
+<style>
+#left{position:absolute;left:0;top:0;width:342px;max-height:100%;padding:16px 0 16px 16px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;scrollbar-width:none}
+#left>*{flex:none;background:var(--panel);border-radius:14px;box-shadow:0 1px 2px #0003,0 4px 14px #0002}
+#panel{display:flex;flex-direction:column;gap:12px;padding:16px}
+#panel>*{flex:none}
+h1{margin:0;font:600 26px/1.05 "Barlow Semi Condensed","Arial Narrow",sans-serif}
+h1+p{margin:-6px 0 0;color:var(--soft);font-size:15px}
+#tray{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 8px}
+#tray button,.row button{--k:var(--c);position:relative;border:1px solid color-mix(in srgb,var(--k) 62%,#000);border-radius:9px;
+  background:linear-gradient(color-mix(in srgb,var(--k) 66%,#fff),var(--k) 46%,color-mix(in srgb,var(--k) 90%,#000));
+  box-shadow:inset 0 1px 0 #ffffff8c,0 3px 0 color-mix(in srgb,var(--k) 58%,#000),0 5px 7px #0000003d;transition:transform .07s,box-shadow .07s,filter .12s}
+#tray button:hover:not([aria-disabled=true]):enabled,.row button:hover:enabled{filter:brightness(1.06)}
+#tray button:active:not([aria-disabled=true]):enabled,.row button:active:enabled{transform:translateY(3px);box-shadow:inset 0 2px 4px #0000004d,0 0 0 #000}
+#tray button{min-height:45px;padding:3px 10px 4px;text-align:left;line-height:1.2;color:#0b0c0e}
+#tray b,#tray i{display:block;font-style:normal}
+#tray b{font:600 16px/1.15 "Barlow Semi Condensed","Arial Narrow",sans-serif;white-space:nowrap}
+#tray i{font-size:13px}
+#tray button:disabled,#tray [aria-disabled=true]{cursor:default}
+#tray .now,#tray .next{outline:2px solid var(--ink);outline-offset:1px}
+#tray .now{animation:run .8s ease-in-out infinite alternate}
+@keyframes run{to{filter:brightness(1.14)}}
+#tray .gone,#tray .out{--k:color-mix(in srgb,var(--c) 45%,var(--field));transform:translateY(3px);background:var(--k);box-shadow:inset 0 2px 4px #00000047;border-color:color-mix(in srgb,var(--k) 78%,#000);color:var(--ink)}
+#tray #all{--c:var(--blue);text-align:center;color:var(--on-blue)}
+#tray #all:disabled{opacity:.6}
+</style>
+<main id="left">
+<section id="panel">
+  <h1>UR10e pick and place</h1>
+  <p>Press a part or type it. The robot picks it from the tray and drops it in the bin.</p>
+  <div id="tray" role="group" aria-label="Pick a part">
+    <button data-part="red_cube" style="--c:#e25a55" disabled><b>Red cube</b><i>In tray</i></button>
+    <button data-part="green_cube" style="--c:#4fc56f" disabled><b>Green cube</b><i>In tray</i></button>
+    <button data-part="yellow_cube" style="--c:#e2d100" disabled><b>Yellow cube</b><i>In tray</i></button>
+    <button data-part="white_cube" style="--c:#ececec" disabled><b>White cube</b><i>In tray</i></button>
+    <button data-part="orange_cube" style="--c:#f08a24" disabled><b>Orange cube</b><i>In tray</i></button>
+    <button data-part="purple_cube" style="--c:#b878d0" disabled><b>Purple cube</b><i>In tray</i></button>
+    <button data-part="brown_cylinder" style="--c:#b98d5c" disabled><b>Brown cylinder</b><i>In tray</i></button>
+    <button data-part="pink_rectangle" style="--c:#e799c5" disabled><b>Pink rectangle</b><i>In tray</i></button>
+    <button data-part="cyan_rectangle" style="--c:#00cbd1" disabled><b>Cyan rectangle</b><i>In tray</i></button>
+    <button id="all" disabled><b>Pick all parts</b></button>
+  </div>
+
+<style>
+.row{display:flex;gap:8px}
+.row button{--c:light-dark(#dfe4e8,#3a4149);min-height:44px;padding:0 14px}
+.row button:disabled{color:var(--soft);opacity:.6;cursor:default}
+.row input{flex:1;height:44px;padding:0 12px;border:2px solid var(--line);border-radius:8px;background:var(--panel)}
+.row input::placeholder{color:var(--soft);opacity:1}
+#speeds{display:flex;flex:1;gap:5px}
+#speeds button{flex:1;padding:0}
+#speeds button[aria-pressed=true]{--c:var(--blue);color:var(--on-blue);transform:translateY(3px);background:var(--k);box-shadow:inset 0 2px 4px #0000004d}
+</style>
+  <form class="row" id="say">
+    <input id="cmd" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="pick red cube" aria-label="Type a command">
+    <button id="run" disabled>Run</button>
+  </form>
+  <div class="row">
+    <button id="pause" style="width:78px;padding:0" disabled>Pause</button>
+    <button id="reset" style="width:72px;padding:0" disabled>Reset</button>
+    <div id="speeds" role="group" aria-label="Speed"><button data-speed="1" aria-pressed="true">1x</button><button data-speed="2" aria-pressed="false">2x</button><button data-speed="4" aria-pressed="false">4x</button></div>
+  </div>
+
+<style>
+#log{box-sizing:content-box;height:105px;margin:0;padding:0;border:solid var(--field);border-width:10px 12px;list-style:none;overflow-y:auto;background:var(--field);border-radius:8px;font-size:14px;line-height:21px;color:var(--soft)}
+@media(min-height:1010px){#log{height:168px}}
+#log li:last-child{color:var(--ink)}
+#log .you{color:var(--blue)}#log .you::before{content:"> "}
+#log .end{color:var(--ink)}
+details{font-size:14px;color:var(--soft)}
+summary{cursor:pointer;color:var(--ink);padding:4px 0}
+details p{margin:6px 0 0}
+pre{max-height:220px;overflow:auto;white-space:pre-wrap;font-size:13px}
+a{color:var(--blue)}
+@media(max-height:780px) and (min-width:900px){#left{padding-block:8px}#panel{gap:9px;padding:12px 14px}h1+p{display:none}#log{height:63px}}
+@media(max-width:899px){
+  body{overflow:auto;height:auto}
+  #stage{position:sticky;inset:auto;top:0;height:58vh;height:58svh;z-index:1;--bar:22px;--cams:min(210px,30vw,calc((58vh - 98px)*4/9))}
+  #cams{right:8px;top:8px;gap:8px}
+  figcaption{padding:0 7px;gap:5px}figcaption b{font-size:14px}figcaption i{display:none}
+  #note{position:static;text-align:center;padding:8px 16px 0}
+  #left{position:static;width:auto;max-height:none;padding:8px 0 0;overflow:visible}
+  #left>*{border-radius:0;box-shadow:none}
+}
+@media(min-width:560px) and (max-width:899px){#tray{grid-template-columns:repeat(5,minmax(0,1fr))}#tray button{padding-inline:8px}#tray b{white-space:normal}}
+@media(max-width:559px){
+  #cams{flex-direction:row;inset:auto 6px 6px;width:auto;gap:6px}
+  figure{flex:1}figcaption em::after,.paused em::after{content:none}
+}
+</style>
+  <ol id="log" role="log" aria-label="What the robot is doing"></ol>
+  <details>
+    <summary>About this page</summary>
+    <p>This is a browser version of a ROS 2 project that runs in Gazebo with MoveIt 2. The work cell, the part positions, the arm poses, the speeds and the steps of pick and place are the same.</p>
+    <p>The physics is live. MuJoCo works out gravity, contact and friction while you watch, and only friction holds a part in the gripper, so a part can slip or be missed. Gazebo uses another engine, DART, so small things can look different there.</p>
+    <p>The three camera pictures are taken live inside this 3D scene, from the same places and with the same lens as the cameras in Gazebo. The pixel noise is added. They are not videos of a real robot.</p>
+    <p>UR10e model by Universal Robots and gripper model by PickNik Robotics, both BSD-3-Clause. Physics by MuJoCo, Apache 2.0. Drawn with three.js, MIT. <a id="licences" href="LICENSES.txt">Show the licence texts</a></p>
+    <pre id="texts" hidden></pre>
+  </details>
+</section>
+
+<style>
+#next{padding:14px 16px;font-size:14px;line-height:1.35;color:var(--soft)}
+#next h2{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px;font:600 19px/1.1 "Barlow Semi Condensed","Arial Narrow",sans-serif;color:var(--ink)}
+#next h2 span{padding:3px 8px;border-radius:6px;background:var(--blue);color:var(--on-blue);font-size:14px}
+#next p{margin:0}
+#next ul{margin:8px 0 0;padding:8px 0 0;border-top:1px solid var(--line);list-style:none;display:grid;gap:7px}
+#next b{color:var(--ink)}
+#next li b{display:block}
+</style>
+<section id="next">
+  <h2>Upcoming work <span>In development</span></h2>
+  <p><b>Current status:</b> in the Gazebo project, the robot is operated by text commands through ROS 2.</p>
+  <ul>
+    <li><b>LLM-based voice control</b>Spoken natural language instructions, interpreted by a large language model and turned into robot actions.</li>
+    <li><b>Vision-based monitoring</b>Camera supervision of every pick, to detect missed or dropped parts.</li>
+    <li><b>Safety sensors</b>Integration of safety sensors for safer operation, planned for the near future.</li>
+  </ul>
+</section>
+</main>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="robot.js"></script>
+<script src="cell.js"></script>
+<script src="physics.js"></script>
+<script src="cameras.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
